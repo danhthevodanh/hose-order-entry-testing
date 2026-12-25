@@ -44,6 +44,7 @@ async function refresh() {
 async function run(action, message) {
   button.disabled = true;
   $('success').textContent = '';
+  $('error').textContent = '';
   try {
     await action();
     await refresh();
