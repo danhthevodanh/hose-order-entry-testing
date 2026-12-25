@@ -48,9 +48,9 @@ export function placeOrder({ symbol, side, quantity, price } = {}) {
 
   if (!Number.isInteger(price) || price <= 0) throw new OrderError(400, 'Price must be a whole number above 0');
   const { ceiling, floor } = priceBand(REFERENCE_PRICES[symbol]);
-  if (price < floor || price >= ceiling)
+  if (price < floor || price > ceiling)
     throw new OrderError(400, `Price must be between ${floor} and ${ceiling}`);
-  const tick = tickSize(REFERENCE_PRICES[symbol]);
+  const tick = tickSize(price);
   if (price % tick !== 0) throw new OrderError(400, `Price must be a multiple of ${tick}`);
 
   if (side === 'BUY') {
@@ -58,6 +58,7 @@ export function placeOrder({ symbol, side, quantity, price } = {}) {
     state.cash -= quantity * price;
   } else {
     if (quantity > (state.holdings[symbol] ?? 0)) throw new OrderError(400, 'Not enough shares to sell');
+    state.holdings[symbol] -= quantity;
   }
 
   const order = { id: state.orders.length + 1, symbol, side, quantity, price, status: 'PENDING' };
@@ -68,7 +69,9 @@ export function placeOrder({ symbol, side, quantity, price } = {}) {
 export function cancelOrder(id) {
   const order = state.orders.find((o) => o.id === id);
   if (!order) throw new OrderError(404, 'Order not found');
+  if (order.status !== 'PENDING') throw new OrderError(409, 'Order is already cancelled');
   if (order.side === 'BUY') state.cash += order.quantity * order.price;
+  else state.holdings[order.symbol] += order.quantity;
   order.status = 'CANCELLED';
   return order;
 }
