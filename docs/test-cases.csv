@@ -1,0 +1,32 @@
+ID,Requirement,Title,Layer,Type,Priority,Precondition,Steps,Expected result
+TC-01,REQ-01,Ceiling and floor are correct for every stock,API,Functional,High,Fresh account,GET /api/stocks,"QCA 8,840-10,150; QCB 25,450-29,250; QCC 46,050-52,900; QCD 111,600-128,400"
+TC-02,REQ-02,Price at the floor is accepted,API,Boundary,High,Fresh account,"Buy 100 QCB at 25,450",201 and status PENDING
+TC-03,REQ-02,Price at the ceiling is accepted,API,Boundary,High,Fresh account,"Buy 100 QCB at 29,250",201 and status PENDING
+TC-04,REQ-02,Price one tick below the floor is rejected,API,Boundary,High,Fresh account,"Buy 100 QCB at 25,400",400 and a message with the allowed range
+TC-05,REQ-02,Price one tick above the ceiling is rejected,API,Boundary,High,Fresh account,"Buy 100 QCB at 29,300",400 and a message with the allowed range
+TC-06,REQ-03,Valid ticks are accepted in all three price ranges,API,Equivalence,High,Fresh account,"Buy 100 QCA at 9,510, QCA at 10,000, QCC at 49,950, QCC at 50,000 and QCD at 120,100",201 for each
+TC-07,REQ-03,Wrong tick inside one price range is rejected,API,Equivalence,Medium,Fresh account,"Buy 100 QCA at 9,505, QCB at 27,310 and QCD at 120,050",400 and a message with the tick for each
+TC-08,REQ-03,Tick follows the order price when it crosses 10 000,API,Boundary,High,"QCA reference is 9,500","Buy 100 QCA at 10,010",400: the tick is 50 at this price
+TC-09,REQ-03,Tick follows the order price when it crosses 50 000,API,Boundary,High,"QCC reference is 49,500","Buy 100 QCC at 50,050",400: the tick is 100 at this price
+TC-10,REQ-04,Valid quantities are accepted at each boundary,API,Boundary,High,Fresh account before each order,"Buy 1, 99, 100, 200 and 500,000 QCA at 8,840",201 for each
+TC-11,REQ-04,Invalid quantities are rejected,API,Boundary,High,Fresh account,"Buy 0, -100, 101, 150, 500,100 and 1.5 QCA at 8,840",400 and a message for each
+TC-12,REQ-05,Buy order reserves money,API,Functional,High,"Buying power 5,000,000,000","Buy 100 QCB at 27,350, then GET /api/account","Buying power is 4,997,265,000"
+TC-13,REQ-05,Buy order can use exactly all buying power,API,Boundary,Medium,"Buying power 5,000,000,000","Buy 500,000 QCA at 10,000",201 and buying power is 0
+TC-14,REQ-05,Buy order above buying power is rejected,API,Negative,High,Buying power is 0 after TC-13 steps,"Buy 1 QCA at 8,840",400 Not enough buying power
+TC-15,REQ-06,All owned shares can be sold,API,Boundary,High,"Account holds 1,000 QCB","Sell 1,000 QCB at 27,350",201 and status PENDING
+TC-16,REQ-06,Selling more shares than owned is rejected,API,Negative,High,"Account holds 1,000 QCB","Sell 1,100 QCB at 27,350; sell 100 QCD at 120,000",400 Not enough shares to sell for both
+TC-17,REQ-06,The same shares cannot be sold twice,API,Negative,High,"Account holds 1,000 QCB","Sell 1,000 QCB at 27,350 twice",First order 201; second order 400 Not enough shares to sell
+TC-18,REQ-07,Cancelling a buy order releases the money,API,Functional,High,"Pending buy of 100 QCB at 27,350",POST /api/orders/1/cancel,"200, status CANCELLED, buying power back to 5,000,000,000"
+TC-19,REQ-07,Cancelling a sell order releases the shares,API,Functional,High,"Pending sell of 1,000 QCB",Cancel the order; sell the same shares again,Second sell order is accepted
+TC-20,REQ-07,Cancelling twice does not release money twice,API,Negative,Critical,"Cancelled buy of 100 QCB at 27,350",Cancel the same order again,"409, buying power stays 5,000,000,000"
+TC-21,REQ-07,Cancelling an unknown order is rejected,API,Negative,Low,No orders,POST /api/orders/999/cancel,404 Order not found
+TC-22,REQ-08,Bad request bodies are rejected,API,Negative,Medium,Fresh account,"Send broken JSON, an empty object, an unknown stock, side HOLD, and quantity as text",400 and a message for each
+TC-23,REQ-08,A rejected order changes nothing,API,Negative,High,Fresh account,"Buy 100 QCB at 1; read account and orders",Account is unchanged and there are no orders
+TC-24,REQ-09,Customer places a buy order,UI,Functional,High,Fresh account,"Choose QCB, Buy, 100, 27,350; click Place order","Message Order placed; order 1 is listed as PENDING; buying power is 4,997,265,000 VND"
+TC-25,REQ-09,Order value updates while typing,UI,UI,Medium,Fresh account,"Enter quantity 100 and price 27,350; change quantity to 200","Order value shows 2,735,000 VND, then 5,470,000 VND"
+TC-26,REQ-09,Rejected order shows the reason and keeps the input,UI,UI,Medium,Fresh account,"Place 150 QCB at 27,350",Quantity message is shown; 150 and 27350 stay in the form
+TC-27,REQ-09,Old error disappears after a successful order,UI,UI,Medium,TC-26 steps done,Change quantity to 100 and place again,Only Order placed is shown
+TC-28,REQ-07,Customer cancels an order from the list,UI,Functional,High,One pending buy order,Click Cancel,"Status is CANCELLED, the Cancel button is gone, buying power is back to 5,000,000,000 VND"
+TC-29,REQ-09,Double-click creates one order,UI,Negative,High,Form is filled in correctly,Double-click Place order,Only one order is listed
+TC-30,REQ-09,Order can be placed by keyboard only,UI,Usability,Medium,Fresh account,"Tab through the form, type values, press Enter",Order placed
+TC-31,REQ-09,Page fits a 360 px wide phone,UI,Compatibility,Medium,Viewport 360 x 740,Open the page and place one order,No sideways page scroll

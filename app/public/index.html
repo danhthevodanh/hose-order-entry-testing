@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo order entry</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>Demo order entry</h1>
+    <p>Fictional stocks and money, for software testing only.</p>
+  </header>
+  <main>
+    <section aria-labelledby="market-title">
+      <h2 id="market-title">Market</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>Stock</th><th>Floor</th><th>Reference</th><th>Ceiling</th><th>Can sell</th></tr></thead>
+          <tbody id="market"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section aria-labelledby="order-title">
+      <h2 id="order-title">Place order</h2>
+      <p>Buying power: <strong id="cash"></strong></p>
+      <form id="order-form" novalidate>
+        <label>Stock <select name="symbol"></select></label>
+        <label>Side
+          <select name="side"><option value="BUY">Buy</option><option value="SELL">Sell</option></select>
+        </label>
+        <label>Quantity <input name="quantity" type="number" inputmode="numeric"></label>
+        <label>Price (VND) <input name="price" type="number" inputmode="numeric"></label>
+        <p>Order value: <output id="value">0 VND</output></p>
+        <button>Place order</button>
+      </form>
+      <p id="error" role="alert"></p>
+      <p id="success" role="status"></p>
+    </section>
+
+    <section aria-labelledby="orders-title">
+      <h2 id="orders-title">Orders</h2>
+      <div class="scroll">
+        <table>
+          <thead><tr><th>No.</th><th>Stock</th><th>Side</th><th>Quantity</th><th>Price</th><th>Status</th><th>Action</th></tr></thead>
+          <tbody id="orders"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
